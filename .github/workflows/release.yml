@@ -4,13 +4,14 @@ on:
   push:
     tags:
       - 'v*' # Triggers the workflow on any tag starting with 'v'
+  workflow_dispatch: # Used by watch-upstream.yml; tags pushed with GITHUB_TOKEN do not trigger workflows
 
 jobs:
   build-and-release:
     strategy:
       matrix:
         # explicitly use 22.04 for x64 and ARM64 to ensure older Glibc/Kernel compatibility
-        os-runner: [ubuntu-22.04, ubuntu-22.04-arm64]
+        os-runner: [ubuntu-22.04, ubuntu-22.04-arm]
     
     runs-on: ${{ matrix.os-runner }}
     

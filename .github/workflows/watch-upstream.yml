@@ -1,0 +1,43 @@
+name: Watch Upstream TMUX Release
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Bump to latest tmux release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          latest=$(gh api repos/tmux/tmux/releases/latest --jq .tag_name)
+          current=$(sed -n 's/^TMUX_VERSION=//p' build-static-tmux.sh)
+          echo "upstream=${latest} current=${current}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898233+github-actions[bot]@users.noreply.github.com"
+
+          if [ "${latest}" = "${current}" ]; then
+            # Scheduled workflows are disabled after 60 days without repository activity
+            last=$(git log -1 --format=%ct)
+            if [ $(( $(date +%s) - last )) -gt $(( 50 * 86400 )) ]; then
+              git commit --allow-empty -m "keepalive: no new tmux release"
+              git push
+            fi
+            exit 0
+          fi
+
+          sed -i "s/^VERSION=.*/VERSION=${latest}/; s/^TMUX_VERSION=.*/TMUX_VERSION=${latest}/" build-static-tmux.sh
+          git commit -am "bump tmux to ${latest}"
+          git tag "v${latest}"
+          git push origin HEAD "v${latest}"
+          gh workflow run release.yml --ref "v${latest}"
