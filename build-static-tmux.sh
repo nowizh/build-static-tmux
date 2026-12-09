@@ -17,7 +17,7 @@ COLOR_END="\033[0m"
 PGM="${0##*/}"
 
 # Script version
-VERSION=3.8
+VERSION=3.8a
 
 # How many lines of the error log should be displayed
 LOG_LINES=50
@@ -41,7 +41,7 @@ TMUX_BIN="tmux.${OS}-${ARCH}"
 ######################################
 ###### BEGIN VERSION DEFINITION ######
 ######################################
-TMUX_VERSION=3.8
+TMUX_VERSION=3.8a
 MUSL_VERSION=1.2.6
 NCURSES_VERSION=6.6
 LIBEVENT_VERSION=2.1.13
